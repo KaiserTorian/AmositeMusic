@@ -1,0 +1,8 @@
+{
+	"nodes":[
+		{"id":"d9ff6b1e187d08c5","x":-860,"y":-240,"width":250,"height":85,"type":"text","text":""},
+		{"id":"2d2f4ca311cf2c5d","type":"text","text":"GUIManager\n- Creates the window\n- manages scenes","x":-140,"y":-500,"width":340,"height":160},
+		{"id":"1613c4a1f06576b4","type":"text","text":"MainScene (Panel)\n\n\n","x":-180,"y":-277,"width":420,"height":160}
+	],
+	"edges":[]
+}

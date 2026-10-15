@@ -1,0 +1,16 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+//    testImplementation "junit:junit:4.13"
+//    implementation "androidx.sqlite:sqlite:2.7.0"
+//
+//    // Source: https://mvnrepository.com/artifact/com.google.android.material/material
+//    runtimeOnly 'com.google.android.material:material:1.14.0'
+    implementation project(':core')
+}

@@ -18,7 +18,7 @@ public class Sidebar extends VBox{
 
     public Sidebar() {
 
-
+        setFillWidth(false);
         getChildren().addAll(homeTab, folderTab, playlistTab);
     }
 }

@@ -1,5 +1,6 @@
 package at.kaisertorian.amositemusic.desktop.ui;
 
+import at.kaisertorian.amositemusic.AmositeMusic;
 import at.kaisertorian.amositemusic.desktop.ui.tabs.FolderTab;
 import at.kaisertorian.amositemusic.desktop.ui.tabs.HomeTab;
 import javafx.geometry.Insets;
@@ -11,9 +12,11 @@ import javafx.scene.control.TabPane;
 import javafx.scene.layout.BorderPane;
 
 public class MainScene extends Scene{
+    private final AmositeMusic amositeMusic;
 
-    public MainScene(Parent root) {
+    public MainScene(Parent root, AmositeMusic amositeMusic) {
         super(root);
+        this.amositeMusic = amositeMusic;
         createUI();
     }
 
@@ -36,12 +39,12 @@ public class MainScene extends Scene{
         homeTab.setText("Home");
         homeTab.setContent(new HomeTab());
         homeTab.setClosable(false);
-        tabPane.getTabs().add(homeTab);
+//        tabPane.getTabs().add(homeTab);
 
         Tab folderTab = new Tab();
         homeTab.setId("tab");
         folderTab.setText("Folder");
-        folderTab.setContent(new FolderTab());
+        folderTab.setContent(new FolderTab(amositeMusic));
         folderTab.setClosable(false);
         tabPane.getTabs().add(folderTab);
 

@@ -21,7 +21,7 @@ public class DesktopApplication extends Application {
 
 
         stage.setTitle("AmositeMusic");
-        stage.setScene(new MainScene(new BorderPane()));
+        stage.setScene(new MainScene(new BorderPane(),amositeMusic));
         stage.setMinWidth(880);
         stage.setMinHeight(520);
         stage.show();

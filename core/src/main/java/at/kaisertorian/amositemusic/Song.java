@@ -1,9 +1,8 @@
 package at.kaisertorian.amositemusic;
 
 import at.kaisertorian.amositemusic.MetaData.ImageData;
-import at.kaisertorian.amositemusic.MetaData.MetaData;
+import at.kaisertorian.amositemusic.MetaData.mp3.Mp3Reader;
 
-import java.awt.*;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,14 +12,16 @@ import java.util.List;
 public class Song {
 
     private int id;
-    private File soundFile;
+    private File musicFile;
 
-    private String title;
-    private String artists;
-    private String album;
-    private String year;
-    private String genre;
-    private byte[] thumbnail;
+    private float duration;
+
+    private String title = "";
+    private String artists = "";
+    private String album = "";
+    private String year = "0000";
+    private String genres = "";
+    private List<ImageData> images = new ArrayList<ImageData>();
 
     private int playCount;
     private int playDate; // Timestamp
@@ -33,12 +34,36 @@ public class Song {
         this.id = id;
     }
 
-    public File getSoundFile() {
-        return soundFile;
+    public File getMusicFile() {
+        return musicFile;
     }
 
-    public void setSoundFile(File soundFile) {
-        this.soundFile = soundFile;
+    public void setMusicFile(File musicFile) {
+        this.musicFile = musicFile;
+    }
+
+    public int getPlayCount() {
+        return playCount;
+    }
+
+    public void setPlayCount(int playCount) {
+        this.playCount = playCount;
+    }
+
+    public int getPlayDate() {
+        return playDate;
+    }
+
+    public void setPlayDate(int playDate) {
+        this.playDate = playDate;
+    }
+
+    public float getDuration(){
+        return duration;
+    }
+
+    public void setDuration(float duration) {
+        this.duration = duration;
     }
 
     public String getTitle() {
@@ -73,35 +98,53 @@ public class Song {
         this.year = year;
     }
 
-    public String getGenre() {
-        return genre;
+    public String getGenres() {
+        return genres;
     }
 
-    public void setGenre(String genre) {
-        this.genre = genre;
+    public void setGenres(String genres) {
+        this.genres = genres;
     }
 
-    public int getPlayCount() {
-        return playCount;
+    public List<ImageData> getImages() {
+        return images;
     }
 
-    public void setPlayCount(int playCount) {
-        this.playCount = playCount;
+    public void setImages(List<ImageData> images) {
+        this.images = images;
     }
 
-    public int getPlayDate() {
-        return playDate;
+    public void addImage(ImageData image) {
+        this.images.add(image);
     }
 
-    public void setPlayDate(int playDate) {
-        this.playDate = playDate;
+    @Override
+    public String toString() {
+        return "MetaData{" +
+                "title='" + title + '\'' +
+                ", artists='" + artists + '\'' +
+                ", album='" + album + '\'' +
+                ", year=" + year +
+                ", genres='" + genres + '\'' +
+                ", images=" + images.size() +
+                '}';
     }
 
-    public void readMetaData(MetaData metadata){
-        title =  metadata.getTitle();
-        artists =  metadata.getArtists();
-        album =  metadata.getAlbum();
-        year =  metadata.getYear();
-        genre = metadata.getGenres();
+    public Song(){
+    }
+
+    public Song(File file){
+        this.musicFile = file;
+        readMetaData();
+    }
+
+    public void readMetaData(){
+        Mp3Reader mp3Reader = new Mp3Reader();
+        String fileName = musicFile.getName();
+
+        if (fileName.endsWith(".mp3")) {
+            mp3Reader.readMetaData(this);
+        }
+
     }
 }

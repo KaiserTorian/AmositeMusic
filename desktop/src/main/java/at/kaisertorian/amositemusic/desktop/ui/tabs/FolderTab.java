@@ -63,13 +63,14 @@ public class FolderTab extends SplitPane {
 
         private final Text title;
         private final Text artist;
-        private final Text lenght = new Text("--:--");
+        private final Text duration;
         private final Rectangle thumbnailRectangle = new Rectangle(64,64);
 
         public SongListItem(Song song) {
             this.song = song;
             title = new Text(song.getTitle());
             artist = new Text(song.getArtists());
+            duration = new Text(String.valueOf(song.getDuration()));
 
             VBox leftVBox = new VBox(title,artist);
             leftVBox.setAlignment(Pos.CENTER_LEFT);
@@ -80,7 +81,7 @@ public class FolderTab extends SplitPane {
             setPadding(new Insets(5,10,5,10));
             setLeft(thumbnailRectangle);
             setCenter(leftVBox);
-            setRight(lenght);
+            setRight(duration);
         }
     }
 }

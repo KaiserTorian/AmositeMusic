@@ -1,27 +1,26 @@
 package at.kaisertorian.amositemusic.MetaData.mp3;
 
 import at.kaisertorian.amositemusic.MetaData.ImageData;
-import at.kaisertorian.amositemusic.MetaData.MetaData;
+import at.kaisertorian.amositemusic.Song;
 import at.kaisertorian.amositemusic.utils.Id3Reader;
 
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.UnsupportedAudioFileException;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 
 public class Mp3Reader {
 
-    public MetaData readMetaData(File mp3File){
-        MetaData metaData = new MetaData();
-
-        try (BufferedInputStream fileInputStream = new BufferedInputStream(new FileInputStream(mp3File))) {
+    public void readMetaData(Song song){
+        try (BufferedInputStream fileInputStream = new BufferedInputStream(new FileInputStream(song.getMusicFile()))) {
             Id3Reader id3Reader = new Id3Reader(fileInputStream);
 
             String id = id3Reader.readString(3);
             if (!id.equals("ID3")) {
-                System.err.printf("No readable ID3 in: %s%n", mp3File.getName());
-                return metaData;
+                System.err.printf("No readable ID3 in: %s%n", song.getMusicFile().getName());
+                return;
             }
 
             byte majorVersion = id3Reader.readByte();
@@ -30,22 +29,20 @@ public class Mp3Reader {
             String version = String.format("ID3v2.%s.%s",majorVersion + "",minorVersion + "");
 
             switch (version) {
-                case "ID3v2.2.0" -> readV22(id3Reader, metaData);
-                case "ID3v2.3.0" -> readV23(id3Reader, metaData);
-                case "ID3v2.4.0" -> readV24(id3Reader, metaData);
+                case "ID3v2.2.0" -> readV22(id3Reader, song);
+                case "ID3v2.3.0" -> readV23(id3Reader, song);
+                case "ID3v2.4.0" -> readV24(id3Reader, song);
             }
 
+            readDuration(song);
 
-        } catch (IOException e) {
-            System.err.println(e);
+        } catch (IOException | UnsupportedAudioFileException e) {
             e.printStackTrace();
         }
-
-        return metaData;
     }
 
 
-    private void readV22(Id3Reader reader, MetaData metaData) throws IOException {
+    private void readV22(Id3Reader reader, Song song) throws IOException {
 
         boolean extended = (reader.readByte() & 0x40) != 0;
 
@@ -62,19 +59,19 @@ public class Mp3Reader {
 
 
             switch (frame) {
-                case "TT2" -> metaData.setTitle(readTextFrame(reader, frameSize));
-                case "TP1" -> metaData.setArtists(readTextFrame(reader, frameSize));
-                case "TAL" -> metaData.setAlbum(readTextFrame(reader, frameSize));
-                case "TYE" -> metaData.setYear(readTextFrame(reader, frameSize));
-                case "TCO" -> metaData.setGenres(readTextFrame(reader, frameSize));
-                case "PIC" -> metaData.addImage(readImageFrame(reader, frameSize));
+                case "TT2" -> song.setTitle(readTextFrame(reader, frameSize));
+                case "TP1" -> song.setArtists(readTextFrame(reader, frameSize));
+                case "TAL" -> song.setAlbum(readTextFrame(reader, frameSize));
+                case "TYE" -> song.setYear(readTextFrame(reader, frameSize));
+                case "TCO" -> song.setGenres(readTextFrame(reader, frameSize));
+                case "PIC" -> song.addImage(readImageFrame(reader, frameSize));
                 default -> reader.skip(frameSize);
             }
         }
     }
 
 
-    private void readV23(Id3Reader reader, MetaData metaData) throws IOException {
+    private void readV23(Id3Reader reader, Song song) throws IOException {
         boolean extended = (reader.readByte() & 0x40) != 0;
 
 
@@ -90,19 +87,19 @@ public class Mp3Reader {
             reader.skip(2);
 
             switch (frame) {
-                case "TIT2" -> metaData.setTitle(readTextFrame(reader, frameSize));
-                case "TPE1" -> metaData.setArtists(readTextFrame(reader, frameSize));
-                case "TALB" -> metaData.setAlbum(readTextFrame(reader, frameSize));
-                case "TYER" -> metaData.setYear(readTextFrame(reader, frameSize));
-                case "TCON" -> metaData.setGenres(readTextFrame(reader, frameSize));
-                case "APIC" -> metaData.addImage(readImageFrame(reader, frameSize));
+                case "TIT2" -> song.setTitle(readTextFrame(reader, frameSize));
+                case "TPE1" -> song.setArtists(readTextFrame(reader, frameSize));
+                case "TALB" -> song.setAlbum(readTextFrame(reader, frameSize));
+                case "TYER" -> song.setYear(readTextFrame(reader, frameSize));
+                case "TCON" -> song.setGenres(readTextFrame(reader, frameSize));
+                case "APIC" -> song.addImage(readImageFrame(reader, frameSize));
                 default -> reader.skip(frameSize);
             }
         }
     }
 
 
-    private void readV24(Id3Reader reader, MetaData metaData) throws IOException {
+    private void readV24(Id3Reader reader, Song song) throws IOException {
 
         boolean extended = (reader.readByte() & 0x40) != 0;
 
@@ -119,15 +116,27 @@ public class Mp3Reader {
             reader.skip(2);
 
             switch (frame) {
-                case "TIT2" -> metaData.setTitle(readTextFrame(reader, frameSize));
-                case "TPE1" -> metaData.setArtists(readTextFrame(reader, frameSize));
-                case "TALB" -> metaData.setAlbum(readTextFrame(reader, frameSize));
-                case "TDRC" -> metaData.setYear(readTextFrame(reader, frameSize));
-                case "TCON" -> metaData.setGenres(readTextFrame(reader, frameSize));
-                case "APIC" -> metaData.addImage(readImageFrame(reader, frameSize));
+                case "TIT2" -> song.setTitle(readTextFrame(reader, frameSize));
+                case "TPE1" -> song.setArtists(readTextFrame(reader, frameSize));
+                case "TALB" -> song.setAlbum(readTextFrame(reader, frameSize));
+                case "TDRC" -> song.setYear(readTextFrame(reader, frameSize));
+                case "TCON" -> song.setGenres(readTextFrame(reader, frameSize));
+                case "APIC" -> song.addImage(readImageFrame(reader, frameSize));
                 default -> reader.skip(frameSize);
             }
         }
+    }
+
+
+    private void readDuration(Song song) throws UnsupportedAudioFileException, IOException {
+        File file = song.getMusicFile();
+        AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(file);
+        AudioFormat format = audioInputStream.getFormat();
+        long fileLength = file.length();
+        int frameSize = format.getFrameSize();
+        float frameRate = format.getFrameRate();
+        song.setDuration(fileLength / (frameSize * frameRate));
+
     }
 
 
@@ -158,8 +167,7 @@ public class Mp3Reader {
             case 3 -> reader.readString((int) (frameSize - 1), StandardCharsets.UTF_8);
             default -> throw new IOException();
         }).replace("\0","");
-    };
-
+    }
 
     private String readEncodetString(Id3Reader reader, byte encoding) throws IOException {
         return switch (encoding) {

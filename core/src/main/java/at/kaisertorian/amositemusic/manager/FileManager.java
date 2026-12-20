@@ -2,8 +2,6 @@ package at.kaisertorian.amositemusic.manager;
 
 
 import at.kaisertorian.amositemusic.AmositeMusic;
-import at.kaisertorian.amositemusic.MetaData.ImageData;
-import at.kaisertorian.amositemusic.MetaData.MetaData;
 import at.kaisertorian.amositemusic.Song;
 
 import java.io.File;
@@ -30,14 +28,7 @@ public class FileManager {
                 continue;
             }
 
-            MetaDataManager metaDataManager = new MetaDataManager();
-            MetaData metaData = metaDataManager.readFromFile(file);
-            if (metaData == null) {
-                continue;
-            }
-            Song song = new Song();
-            song.setSoundFile(file);
-            song.readMetaData(metaData);
+            Song song = new Song(file);
             songs.add(song);
         }
         return songs;

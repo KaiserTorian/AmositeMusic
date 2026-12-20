@@ -2,14 +2,12 @@ package at.kaisertorian.amositemusic.daos;
 
 import at.kaisertorian.amositemusic.Song;
 import at.kaisertorian.amositemusic.manager.DatabaseManager;
-import at.kaisertorian.amositemusic.manager.MetaDataManager;
 
 import java.io.File;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 
 
 //TODO: maybe save all meta data into db so i dont have to read the file.
@@ -57,12 +55,12 @@ public class SongsDAO {
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """);
 
-            preparedStatement.setString(1,song.getSoundFile().getAbsolutePath());
+            preparedStatement.setString(1,song.getMusicFile().getAbsolutePath());
             preparedStatement.setString(2,song.getTitle());
             preparedStatement.setString(3,song.getArtists());
             preparedStatement.setString(4,song.getAlbum());
             preparedStatement.setString(5,song.getYear());
-            preparedStatement.setString(6,song.getGenre());
+            preparedStatement.setString(6,song.getGenres());
             preparedStatement.setInt(7,0);
             preparedStatement.setInt(8,0);
 
@@ -83,12 +81,12 @@ public class SongsDAO {
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """);
 
-                preparedStatement.setString(1,song.getSoundFile().getAbsolutePath());
+                preparedStatement.setString(1,song.getMusicFile().getAbsolutePath());
                 preparedStatement.setString(2,song.getTitle());
                 preparedStatement.setString(3,song.getArtists());
                 preparedStatement.setString(4,song.getAlbum());
                 preparedStatement.setString(5,song.getYear());
-                preparedStatement.setString(6,song.getGenre());
+                preparedStatement.setString(6,song.getGenres());
                 preparedStatement.setInt(7,0);
                 preparedStatement.setInt(8,0);
 
@@ -99,7 +97,7 @@ public class SongsDAO {
     }
 
     public Song fetchByPath(File file){
-        Song song = new Song();
+        Song song = new Song(file);
         databaseManager.connect(connection -> {
 
             PreparedStatement preparedStatement = connection.prepareStatement("""
@@ -121,12 +119,12 @@ public class SongsDAO {
                 int playDate = resultSet.getInt(9);
 
                 song.setId(id);
-                song.setSoundFile(songFile);
+                song.setMusicFile(songFile);
                 song.setTitle(title);
                 song.setArtists(artist);
                 song.setAlbum(album);
                 song.setYear(year);
-                song.setGenre(genre);
+                song.setGenres(genre);
                 song.setPlayCount(playCount);
                 song.setPlayDate(playDate);
 
@@ -160,12 +158,12 @@ public class SongsDAO {
                 int playDate = resultSet.getInt(9);
 
                 song.setId(id);
-                song.setSoundFile(songFile);
+                song.setMusicFile(songFile);
                 song.setTitle(title);
                 song.setArtists(artist);
                 song.setAlbum(album);
                 song.setYear(year);
-                song.setGenre(genre);
+                song.setGenres(genre);
                 song.setPlayCount(playCount);
                 song.setPlayDate(playDate);
             }
@@ -198,12 +196,12 @@ public class SongsDAO {
 
                 Song song = new Song();
                 song.setId(id);
-                song.setSoundFile(songFile);
+                song.setMusicFile(songFile);
                 song.setTitle(title);
                 song.setArtists(artist);
                 song.setAlbum(album);
                 song.setYear(year);
-                song.setGenre(genre);
+                song.setGenres(genre);
                 song.setPlayCount(playCount);
                 song.setPlayDate(playDate);
                 songs.add(song);
